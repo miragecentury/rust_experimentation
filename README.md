@@ -24,7 +24,7 @@ Traces are exported with the batch processor; on **Ctrl+C**, the process shuts d
 
 ## Container image (Buildpacks + Paketo)
 
-The image is built with the **pack** CLI, a **Paketo** base [builder](https://paketo.io/docs/concepts/builders/) (stacks and lifecycle), and the **Paketo community** [Rust](https://github.com/paketo-community/rust) meta-buildpack (not included in the default full builder, so you pass it explicitly).
+The image is built with the **pack** CLI, a **Paketo** [Jammy](https://github.com/paketo-buildpacks/jammy-base-stack) run/build stack, and the **Paketo community** [Rust](https://github.com/paketo-community/rust) meta-buildpack. This repo uses the **buildpackless** [base builder](https://github.com/paketo-buildpacks/builder-jammy-buildpackless-base) so only the stack + lifecycle is baked in, then `-b` adds the Rust buildpack. That image is **multi-arch** (amd64 and arm64). The older `builder-jammy-base` is effectively **linux/amd64** only, which on **Apple Silicon** often forces QEMU emulation and can make **`rustc` segfault** during the build; see below.
 
 **Prerequisites:** [Docker](https://docs.docker.com/get-docker/) and [pack](https://buildpacks.io/docs/app-developer-guide/install-pack/).
 
@@ -33,12 +33,17 @@ The image is built with the **pack** CLI, a **Paketo** base [builder](https://pa
 ```sh
 pack build rust-experimentation:local \
   --path . \
-  --builder paketobuildpacks/builder-jammy-base \
+  --platform linux/arm64 \
+  --builder paketobuildpacks/builder-jammy-buildpackless-base \
   -b docker.io/paketocommunity/rust \
   --trust-extra-buildpacks
 ```
 
-Or use **`make build-image`** / **`./scripts/build-image.sh`** (same command; overridable `IMAGE_NAME`, `BUILDER`, `RUST_BUILDPACK`).
+On **x86_64** Linux (and Intel Macs), you can **omit** `--platform` (or use `linux/amd64`).
+
+Or use **`make build-image`** / **`./scripts/build-image.sh`**: on **arm64** hosts, `make` adds `--platform linux/arm64` automatically. Override with e.g. `make build-image PACK_PLATFORM=linux/amd64` if you need an amd64 image (slower and sometimes unstable under emulation on M-series Macs).
+
+**Environment:** `IMAGE_NAME`, `BUILDER`, `RUST_BUILDPACK`, optional `PACK_PLATFORM` (for `make` / script).
 
 **Run** (map the app port and set telemetry if needed):
 
