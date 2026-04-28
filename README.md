@@ -5,11 +5,27 @@ Minimal [Axum](https://github.com/tokio-rs/axum) HTTP service with [Tower](https
 ## Run locally
 
 ```sh
+cd web && npm ci && npm run build
+cd ..
 cargo run
 ```
 
 - Listens on `0.0.0.0` and port **`8080`** by default, or the value of **`PORT`**.
-- Routes: `GET /` and `GET /health` return **200** (liveness).
+- Routes:
+  - `GET /` serves the Angular app from `web/dist/web/browser`.
+  - `GET /api/health` returns **200** (liveness).
+  - Rooms REST API under `/api/rooms`.
+  - Users REST API under `/api/users`. **`POST /api/users`** creates a user and responds with **`Set-Cookie`**: HttpOnly JWT in cookie **`access_token`** (same origin as the app).
+  - WebSocket endpoint at **`/api/ws`**. On upgrade, the server validates the JWT from the **`access_token`** cookie first; **`Authorization: Bearer <token>`** and **`?token=<jwt>`** remain supported for tools and tests.
+
+### JWT and session cookie
+
+| Environment variable | Role |
+| --- | --- |
+| `JWT_SECRET` | HMAC key for signing and verifying JWTs. Default in dev: `dev-secret`. |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Optional `iss` / `aud` claims; validator rejects mismatch when set. |
+| `JWT_TTL_SECS` | Token lifetime in seconds for newly issued cookies. Default: **86400** (24h). |
+| `JWT_COOKIE_SECURE` | If `true` or `1`, `Set-Cookie` includes **`Secure`** (use with HTTPS). Default: **false** (local HTTP). |
 
 ### Logging and tracing
 
@@ -24,7 +40,7 @@ Traces are exported with the batch processor; on **Ctrl+C**, the process shuts d
 
 ## Container image (Buildpacks + Paketo)
 
-The image is built with the **pack** CLI, a **Paketo** [Jammy](https://github.com/paketo-buildpacks/jammy-base-stack) run/build stack, and the **Paketo community** [Rust](https://github.com/paketo-community/rust) meta-buildpack. This repo uses the **buildpackless** [base builder](https://github.com/paketo-buildpacks/builder-jammy-buildpackless-base) so only the stack + lifecycle is baked in, then `-b` adds the Rust buildpack. That image is **multi-arch** (amd64 and arm64). The older `builder-jammy-base` is effectively **linux/amd64** only, which on **Apple Silicon** often forces QEMU emulation and can make **`rustc` segfault** during the build; see below.
+The image is built with the **pack** CLI, a **Paketo** [Jammy](https://github.com/paketo-buildpacks/jammy-base-stack) run/build stack, and a `project.toml` descriptor that runs **Paketo Node.js** (to build `web/dist`) before **Paketo community Rust** (to build the Axum binary). This repo uses the **buildpackless** [base builder](https://github.com/paketo-buildpacks/builder-jammy-buildpackless-base) so only the stack + lifecycle is baked in, while buildpacks are declared by descriptor. That image is **multi-arch** (amd64 and arm64). The older `builder-jammy-base` is effectively **linux/amd64** only, which on **Apple Silicon** often forces QEMU emulation and can make **`rustc` segfault** during the build; see below.
 
 **Prerequisites:** [Docker](https://docs.docker.com/get-docker/) and [pack](https://buildpacks.io/docs/app-developer-guide/install-pack/).
 
@@ -35,7 +51,7 @@ pack build rust-experimentation:local \
   --path . \
   --platform linux/arm64 \
   --builder paketobuildpacks/builder-jammy-buildpackless-base \
-  -b docker.io/paketocommunity/rust \
+  --descriptor project.toml \
   --trust-extra-buildpacks
 ```
 
@@ -43,7 +59,16 @@ On **x86_64** Linux (and Intel Macs), you can **omit** `--platform` (or use `lin
 
 Or use **`make build-image`** / **`./scripts/build-image.sh`**: on **arm64** hosts, `make` adds `--platform linux/arm64` automatically. Override with e.g. `make build-image PACK_PLATFORM=linux/amd64` if you need an amd64 image (slower and sometimes unstable under emulation on M-series Macs).
 
-**Environment:** `IMAGE_NAME`, `BUILDER`, `RUST_BUILDPACK`, optional `PACK_PLATFORM` (for `make` / script).
+With the descriptor-based flow, raw `pack build` and `make build-image` both build `/web` assets during CNB build and keep `web/dist` in the runtime image.
+
+**Environment:** `IMAGE_NAME`, `BUILDER`, `PROJECT_DESCRIPTOR` (default `project.toml`), optional `PACK_PLATFORM`, optional `WEB_DIR` (for manual `make build-web` only).
+
+**Static assets smoke check** (after image build):
+
+```sh
+docker run --rm --entrypoint /bin/sh rust-experimentation:local -lc \
+  'test -f /workspace/web/dist/web/browser/index.html && echo "web assets present"'
+```
 
 **Run** (map the app port and set telemetry if needed):
 

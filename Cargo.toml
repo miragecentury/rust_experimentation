@@ -4,8 +4,14 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-axum = "0.8.9"
+async-trait = "0.1"
+axum = { version = "0.8.9", features = ["ws"] }
 axum-tracing-opentelemetry = "0.33.1"
+chrono = { version = "0.4", features = ["serde"] }
+cookie = "0.18"
+futures = "0.3"
+mongodb = "3.3"
+jsonwebtoken = "9"
 opentelemetry = "0.31.0"
 opentelemetry-otlp = { version = "0.31.1", default-features = false, features = [
     "trace",
@@ -15,8 +21,18 @@ opentelemetry-otlp = { version = "0.31.1", default-features = false, features = 
 opentelemetry-semantic-conventions = "0.31.0"
 opentelemetry_sdk = "0.31.0"
 tokio = { version = "1.52.1", features = ["macros", "rt-multi-thread", "signal"] }
+tokio-stream = "0.1"
 tower = "0.5.3"
-tower-http = { version = "0.6.8", features = ["trace"] }
+tower-http = { version = "0.6.8", features = ["trace", "fs", "normalize-path"] }
 tracing = "0.1.44"
 tracing-opentelemetry = "0.32.1"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+redis = { version = "0.32", features = ["tokio-comp"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+[dev-dependencies]
+testcontainers = "0.23"
+testcontainers-modules = { version = "0.11", features = ["mongo", "valkey"] }

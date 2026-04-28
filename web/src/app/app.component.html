@@ -1,0 +1,88 @@
+<main class="container">
+  <h1>Chats Service Playground</h1>
+
+  @if (lastError) {
+    <p class="error">{{ lastError }}</p>
+  }
+
+  <section class="grid">
+    <article class="card">
+      <h2>Users</h2>
+      <div class="row">
+        <input [(ngModel)]="newUsername" placeholder="username" />
+        <input [(ngModel)]="newUserIp" placeholder="last_ip" />
+        <button (click)="createUser()">Create</button>
+      </div>
+      <button (click)="refreshUsers()">Refresh users</button>
+      <ul>
+        @for (user of users; track user.id) {
+          <li>
+            <label>
+              <input type="radio" name="selectedUser" [value]="user.id" [(ngModel)]="selectedUserId" />
+              {{ user.username }} ({{ user.id }})
+            </label>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>Rooms</h2>
+      <div class="row">
+        <input [(ngModel)]="newRoomTitle" placeholder="title" />
+        <input [(ngModel)]="newRoomDescription" placeholder="description" />
+        <button (click)="createRoom()">Create</button>
+      </div>
+      <button (click)="refreshRooms()">Refresh rooms</button>
+      <ul>
+        @for (room of rooms; track room.id) {
+          <li>
+            <label>
+              <input type="radio" name="selectedRoom" [value]="room.id" [(ngModel)]="selectedRoomId" />
+              {{ room.title }} ({{ room.id }})
+            </label>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>REST + WebSocket</h2>
+      <button (click)="joinRoomViaRest()">Join selected room (REST)</button>
+      <p class="hint">Create a user first to receive an HttpOnly session cookie; the browser sends it on WebSocket connect.</p>
+      <div class="row">
+        <button (click)="connectWs()">Connect WS</button>
+        <button (click)="disconnectWs()">Disconnect WS</button>
+      </div>
+
+      <div class="row">
+        <button (click)="subscribeRoom()">Subscribe selected room</button>
+      </div>
+
+      <div class="row">
+        <input [(ngModel)]="chatInput" placeholder="message" />
+        <button (click)="sendMessage()">Send message</button>
+      </div>
+
+      <p>Status: {{ wsConnected ? "connected" : "disconnected" }}</p>
+    </article>
+  </section>
+  <section class="grid">
+    <article class="card">
+      <h2>WebSocket events</h2>
+      <ul>
+        @for (event of wsEvents; track $index) {
+          <li>{{ event }}</li>
+        }
+      </ul>
+    </article>
+    <article class="card">
+      <h2>Chat payloads</h2>
+      <ul>
+        @for (msg of chatMessages; track $index) {
+          <li>{{ msg }}</li>
+        }
+      </ul>
+    </article>
+  </section>
+</main>

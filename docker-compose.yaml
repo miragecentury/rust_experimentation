@@ -1,0 +1,42 @@
+services:
+  rust-app:
+    image: rust-experimentation:local
+    container_name: rust-app
+    restart: unless-stopped
+    depends_on:
+      - valkey
+      - mongodb
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      RUST_LOG: info
+      VALKEY_URL: redis://valkey:6379
+      MONGO_URL: mongodb://root:root@mongodb:27017/?authSource=admin
+      MONGO_DB_NAME: rust_experimentation
+
+  valkey:
+    image: valkey/valkey:latest
+    container_name: valkey
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data:/data
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    volumes:
+      - mongodb_data:/data/db
+
+
+volumes:
+  valkey_data:
+  mongodb_data:

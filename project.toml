@@ -1,0 +1,21 @@
+[_]
+schema-version = "0.2"
+
+[project]
+id = "miragecentury.rust_experimentation"
+name = "rust_experimentation"
+version = "0.1.0"
+
+[[io.buildpacks.group]]
+uri = "docker.io/paketobuildpacks/nodejs"
+
+[[io.buildpacks.group]]
+uri = "docker.io/paketocommunity/rust"
+
+[[io.buildpacks.build.env]]
+name = "BP_NODE_RUN_SCRIPTS"
+value = "build-web"
+
+[[io.buildpacks.build.env]]
+name = "BP_INCLUDE_FILES"
+value = "web/dist/*:web/dist/**/*:static/*:templates/*:public/*:html/*"

@@ -1,0 +1,55 @@
+:host {
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.5rem;
+}
+
+button {
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+ul {
+  max-height: 240px;
+  overflow: auto;
+  padding-left: 1rem;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin: 0.5rem 0 0.75rem;
+}
